@@ -1,0 +1,40 @@
+{% extends 'docs.html.twig' %}
+
+{#
+  Chapter page: displays the page content (usually just the title),
+  followed by an automatic table of contents of the chapter's sub-pages.
+
+  Front matter options:
+    chapter_toc: false     -> disable the table of contents
+    chapter_toc_depth: 1   -> only list direct sub-pages (default: 2)
+#}
+
+{% macro toc(pages, depth) %}
+	{% import _self as macros %}
+	<ul>
+	{% for p in pages %}
+		<li>
+			<a href="{{ p.url }}">{{ p.menu }}</a>
+			{% if depth > 1 and p.children.visible.count > 0 %}
+				{{ macros.toc(p.children.visible, depth - 1) }}
+			{% endif %}
+		</li>
+	{% endfor %}
+	</ul>
+{% endmacro %}
+
+{% block content %}
+	{% import _self as macros %}
+	{% set show_toc = page.header.chapter_toc is defined ? page.header.chapter_toc : true %}
+	{% set toc_depth = page.header.chapter_toc_depth is defined ? page.header.chapter_toc_depth : 2 %}
+	<div id="chapter">
+		<div id="body-inner">
+			{{ page.content|raw }}
+			{% if show_toc and page.children.visible.count > 0 %}
+				<nav class="chapter-toc">
+					{{ macros.toc(page.children.visible, toc_depth) }}
+				</nav>
+			{% endif %}
+		</div>
+	</div>
+{% endblock %}

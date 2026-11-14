@@ -33,6 +33,7 @@
         {% do assets.addJs('theme://js/clipboard.min.js') %}
         {% do assets.addJs('theme://js/jquery.scrollbar.min.js') %}
         {% do assets.addJs('theme://js/learn.js') %}
+        {% do assets.addJs('theme://js/jsesh-init.js', {group:'bottom', type:'module', position:'after'}) %}
     {% endblock %}
 
     {% block assets deferred %}
@@ -42,9 +43,6 @@
 
 {% endblock head %}
 
-<!-- hieroglyphic parser... -->
-<script src="https://files.qenherkhopeshef.org/jsjsesh/js/mdcParser.js"></script>
-<script src="https://files.qenherkhopeshef.org/jsjsesh/js/mdcUtilsTer.js"></script>
 
 </head>
 <body class="searchbox-hidden {{ page.header.body_classes }}" data-url="{{ page.route }}">

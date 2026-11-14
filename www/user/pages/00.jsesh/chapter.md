@@ -4,6 +4,3 @@ taxonomy:
     category:
         - docs
 ---
-
-# Overview of JSesh
-

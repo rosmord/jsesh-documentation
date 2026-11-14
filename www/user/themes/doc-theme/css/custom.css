@@ -80,3 +80,23 @@ figure.image-caption figcaption {
     color: rgba(255, 255, 255, 0.6);
 }
 
+
+/* Automatic table of contents on chapter pages */
+#chapter .chapter-toc {
+    margin-top: 2rem;
+    font-size: 1.2rem;
+}
+
+#chapter .chapter-toc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+#chapter .chapter-toc ul ul {
+    padding-left: 1.5rem;
+    font-size: 1rem;
+}
+
+#chapter .chapter-toc li {
+    margin: 0.3rem 0;
+}
