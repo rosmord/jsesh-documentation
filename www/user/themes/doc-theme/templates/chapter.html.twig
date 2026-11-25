@@ -4,35 +4,62 @@
   Chapter page: displays the page content (usually just the title),
   followed by an automatic table of contents of the chapter's sub-pages.
 
-  Front matter options:
-    chapter_toc: false     -> disable the table of contents
-    chapter_toc_depth: 1   -> only list direct sub-pages (default: 2)
+  Site-wide defaults, in user/config/themes/doc-theme.yaml:
+    chapter_toc:
+      enabled: true
+      style: rows
+      depth:                    (empty: 2 for outline, 1 otherwise)
+
+  Front matter options of the chapter page (override the site-wide defaults):
+    chapter_toc: false          -> disable the table of contents
+    chapter_toc_style: rows     -> rows | cards | book | outline
+    chapter_toc_depth: 2        -> levels shown
+
+  Front matter option of each sub-page:
+    description: '...'          -> short text displayed under its title
 #}
 
-{% macro toc(pages, depth) %}
+{% macro toc(pages, depth, prefix) %}
 	{% import _self as macros %}
-	<ul>
+	<ol>
 	{% for p in pages %}
+		{% set num = prefix ~ loop.index %}
 		<li>
-			<a href="{{ p.url }}">{{ p.menu }}</a>
+			<a href="{{ p.url }}">
+				<span class="toc-num">{{ num }}</span>
+				<span class="toc-text">
+					<span class="toc-title">{{ p.menu }}</span>
+					{% if p.header.description is defined and p.header.description %}
+						<span class="toc-desc">{{ p.header.description|e }}</span>
+					{% endif %}
+				</span>
+			</a>
 			{% if depth > 1 and p.children.visible.count > 0 %}
-				{{ macros.toc(p.children.visible, depth - 1) }}
+				{{ macros.toc(p.children.visible, depth - 1, num ~ '.') }}
 			{% endif %}
 		</li>
 	{% endfor %}
-	</ul>
+	</ol>
 {% endmacro %}
 
 {% block content %}
 	{% import _self as macros %}
-	{% set show_toc = page.header.chapter_toc is defined ? page.header.chapter_toc : true %}
-	{% set toc_depth = page.header.chapter_toc_depth is defined ? page.header.chapter_toc_depth : 2 %}
+	{% set site_toc = config.theme.chapter_toc ?: {} %}
+	{% set show_toc = page.header.chapter_toc is defined ? page.header.chapter_toc
+		: (site_toc.enabled is defined ? site_toc.enabled : true) %}
+	{% set toc_style = page.header.chapter_toc_style is defined ? page.header.chapter_toc_style
+		: (site_toc.style is defined and site_toc.style ? site_toc.style : 'rows') %}
+	{% if toc_style not in ['rows', 'cards', 'book', 'outline'] %}
+		{% set toc_style = 'rows' %}
+	{% endif %}
+	{% set toc_depth = page.header.chapter_toc_depth is defined ? page.header.chapter_toc_depth
+		: (site_toc.depth is defined and site_toc.depth ? site_toc.depth : (toc_style == 'outline' ? 2 : 1)) %}
 	<div id="chapter">
 		<div id="body-inner">
 			{{ page.content|raw }}
 			{% if show_toc and page.children.visible.count > 0 %}
-				<nav class="chapter-toc">
-					{{ macros.toc(page.children.visible, toc_depth) }}
+				<nav class="chapter-toc chapter-toc--{{ toc_style }}">
+					{{ macros.toc(page.children.visible, toc_depth, '') }}
 				</nav>
 			{% endif %}
 		</div>

@@ -81,22 +81,301 @@ figure.image-caption figcaption {
 }
 
 
-/* Automatic table of contents on chapter pages */
-#chapter .chapter-toc {
-    margin-top: 2rem;
-    font-size: 1.2rem;
+/* ==========================================================
+   Chapter pages and their automatic table of contents
+   (see templates/chapter.html.twig)
+   Styles: .chapter-toc--rows | --cards | --book | --outline
+   ========================================================== */
+
+#chapter {
+    align-items: flex-start;
 }
 
-#chapter .chapter-toc ul {
+#chapter #body-inner {
+    width: 46rem;
+    max-width: 100%;
+    padding-top: 2rem;
+}
+
+#chapter h1 {
+    font-size: 3.5rem;
+    text-align: center;
+}
+
+.chapter-toc {
+    margin-top: 2.5rem;
+    text-align: left;
+    color: #555;
+}
+
+.chapter-toc ol {
     list-style: none;
-    padding-left: 0;
+    margin: 0;
+    padding: 0;
 }
 
-#chapter .chapter-toc ul ul {
-    padding-left: 1.5rem;
-    font-size: 1rem;
+.chapter-toc li {
+    margin: 0;
+    padding: 0;
 }
 
-#chapter .chapter-toc li {
-    margin: 0.3rem 0;
+.chapter-toc a,
+.chapter-toc a:hover {
+    text-decoration: none;
+    color: inherit;
+}
+
+.chapter-toc .toc-num {
+    color: #1694CA;
+    font-variant-numeric: tabular-nums;
+}
+
+.chapter-toc .toc-title {
+    display: block;
+}
+
+.chapter-toc .toc-desc {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: #888;
+}
+
+/* ---------- rows (default) ---------- */
+
+.chapter-toc--rows > ol {
+    border-top: 1px solid #ddd;
+}
+
+.chapter-toc--rows > ol > li {
+    border-bottom: 1px solid #ddd;
+}
+
+.chapter-toc--rows > ol > li > a {
+    display: flex;
+    align-items: baseline;
+    gap: 1.25rem;
+    padding: 0.9rem 1rem;
+    font-size: 1.2rem;
+    transition: background-color 0.15s;
+}
+
+.chapter-toc--rows > ol > li > a::after {
+    content: "→";
+    margin-left: auto;
+    color: #bbb;
+    transition: transform 0.15s, color 0.15s;
+}
+
+.chapter-toc--rows > ol > li > a:hover {
+    background-color: #f7f7f7;
+}
+
+.chapter-toc--rows > ol > li > a:hover .toc-title {
+    color: #1694CA;
+}
+
+.chapter-toc--rows > ol > li > a:hover::after {
+    color: #1694CA;
+    transform: translateX(0.3rem);
+}
+
+.chapter-toc--rows > ol > li > a .toc-num {
+    min-width: 1.5rem;
+    text-align: right;
+}
+
+.chapter-toc--rows .toc-text {
+    flex: 1;
+}
+
+/* second level: inline list under the row */
+.chapter-toc--rows ol ol {
+    padding: 0 1rem 0.9rem 3.75rem;
+    margin-top: -0.4rem;
+    font-size: 0.95rem;
+}
+
+.chapter-toc--rows ol ol li {
+    display: inline;
+}
+
+.chapter-toc--rows ol ol li + li::before {
+    content: " · ";
+    color: #bbb;
+}
+
+.chapter-toc--rows ol ol a:hover {
+    color: #1694CA;
+}
+
+.chapter-toc--rows ol ol .toc-num,
+.chapter-toc--rows ol ol .toc-desc,
+.chapter-toc--rows ol ol ol {
+    display: none;
+}
+
+.chapter-toc--rows ol ol .toc-text,
+.chapter-toc--rows ol ol .toc-title {
+    display: inline;
+}
+
+/* ---------- cards ---------- */
+
+.chapter-toc--cards > ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 1rem;
+}
+
+.chapter-toc--cards > ol > li > a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 1rem 1.2rem 1.2rem;
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-top: 3px solid #1694CA;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.chapter-toc--cards > ol > li > a:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+}
+
+.chapter-toc--cards .toc-num {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.chapter-toc--cards .toc-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.chapter-toc--cards ol ol {
+    display: none;
+}
+
+/* ---------- book ---------- */
+
+.chapter-toc--book {
+    font-size: 1.1rem;
+}
+
+.chapter-toc--book a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.8rem;
+    padding: 0.35rem 0;
+}
+
+.chapter-toc--book .toc-num {
+    min-width: 2.5rem;
+}
+
+.chapter-toc--book .toc-text {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+}
+
+.chapter-toc--book .toc-title {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+}
+
+/* dotted leader up to the right margin */
+.chapter-toc--book .toc-title::after {
+    content: "";
+    flex: 1;
+    min-width: 2rem;
+    margin-left: 0.5rem;
+    border-bottom: 2px dotted #ccc;
+}
+
+.chapter-toc--book .toc-desc {
+    flex-basis: 100%;
+    margin-top: 0;
+}
+
+.chapter-toc--book a:hover .toc-title {
+    color: #1694CA;
+}
+
+.chapter-toc--book > ol > li {
+    margin-bottom: 0.6rem;
+}
+
+.chapter-toc--book > ol > li > a .toc-title {
+    font-weight: 600;
+}
+
+.chapter-toc--book ol ol {
+    padding-left: 3.3rem;
+    font-size: 0.95rem;
+}
+
+.chapter-toc--book ol ol a {
+    padding: 0.15rem 0;
+}
+
+/* ---------- outline ---------- */
+
+.chapter-toc--outline > ol {
+    columns: 2 18rem;
+    column-gap: 2.5rem;
+}
+
+.chapter-toc--outline > ol > li {
+    break-inside: avoid;
+    margin-bottom: 1.5rem;
+}
+
+.chapter-toc--outline > ol > li > a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding-bottom: 0.3rem;
+    margin-bottom: 0.4rem;
+    border-bottom: 1px solid #ddd;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.chapter-toc--outline > ol > li > a:hover .toc-title {
+    color: #1694CA;
+}
+
+.chapter-toc--outline > ol > li > a .toc-desc {
+    font-weight: normal;
+}
+
+.chapter-toc--outline ol ol a {
+    display: block;
+    padding: 0.15rem 0;
+    font-size: 0.95rem;
+}
+
+.chapter-toc--outline ol ol a:hover {
+    color: #1694CA;
+}
+
+.chapter-toc--outline ol ol .toc-num,
+.chapter-toc--outline ol ol .toc-desc {
+    display: none;
+}
+
+.chapter-toc--outline ol ol ol {
+    padding-left: 1rem;
 }

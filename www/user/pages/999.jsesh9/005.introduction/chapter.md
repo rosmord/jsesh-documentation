@@ -1,8 +1,8 @@
 ---
-title: 'Introduction'
+title: 'Front matter'
 taxonomy:
     category:
         - docs
 ---
 
-# Introduction
+# Front matters

@@ -15,3 +15,11 @@ google_analytics_code:                              # Enter your `UA-XXXXXXXX-X`
 home_url:                                           # http://getgrav.org
 github:
     enabled: false  
+
+# Automatic table of contents on chapter pages (see templates/chapter.html.twig).
+# A chapter page can override these values in its front matter with
+# chapter_toc, chapter_toc_style and chapter_toc_depth.
+chapter_toc:
+    enabled: true
+    style: book       # rows | cards | book | outline
+    depth:            # empty: 2 for outline, 1 otherwise
