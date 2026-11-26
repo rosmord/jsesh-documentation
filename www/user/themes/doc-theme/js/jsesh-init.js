@@ -1,3 +1,3 @@
 import { configureJSesh } from "./jsesh-web/jsesh/jsesh.js";
-const datafolder = new URL('./jsesh-web/jsesh/data/', import.meta.url);
-configureJSesh({ glyphsUrl: datafolder.toString() });
+const datafolderPath = {glyphsUrl: "https://files.qenherkhopeshef.org/jsesh-web/0.4.0/jsesh/data"};
+configureJSesh(datafolderPath);
