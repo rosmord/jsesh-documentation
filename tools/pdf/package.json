@@ -1,0 +1,13 @@
+{
+  "name": "jsesh-doc-pdf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Makes PDF files from the JSesh documentation site",
+  "type": "module",
+  "scripts": {
+    "pdf": "node make-pdf.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "25.19.0"
+  }
+}
