@@ -11,7 +11,8 @@
 //  2. fetch each page and keep its content (#body-inner);
 //  3. make ids unique, turn links between pages into links inside the book,
 //     shift headings according to the depth of each page;
-//  4. wait for hieroglyphs and images, then set body[data-ready="1"].
+//  4. wait for hieroglyphs and images;
+//  5. cut the book into pages with Paged.js (for footnotes), then set body[data-ready="1"].
 
 const params = document.body.dataset;
 const root = params.root;
@@ -175,6 +176,61 @@ function makePartPage(section) {
     section.dataset.part = '1';
 }
 
+// Footnotes: Grav (Markdown Extra) writes a call <sup id="fnref1:1"><a href="#fn:1">
+// in the text, and the notes in a list at the end of the page. For Paged.js,
+// the text of each note goes where it is called, in a <span class="footnote">
+// (CSS "float: footnote"), and Paged.js puts it at the bottom of the page.
+function moveFootnotes(section) {
+    const done = new Set();
+    for (const call of section.querySelectorAll('sup[id^="fnref"]')) {
+        const link = call.querySelector('a.footnote-ref');
+        const note = link && section.querySelector(`.footnotes [id="${CSS.escape(link.getAttribute('href').slice(1))}"]`);
+        if (!note || done.has(note)) {
+            // Second call of the same note: no number would match, drop it.
+            call.remove();
+            continue;
+        }
+        done.add(note);
+        note.querySelectorAll('.footnote-backref').forEach(a => a.remove());
+        const span = document.createElement('span');
+        span.className = 'footnote';
+        [...note.children].forEach((p, i) => {
+            if (i > 0) span.append(document.createElement('br'));
+            span.append(...p.childNodes);
+        });
+        call.replaceWith(span);
+    }
+    section.querySelectorAll('.footnotes').forEach(n => n.remove());
+}
+
+// Paged.js copies the elements when it cuts the book into pages, but not their
+// shadow DOM: the hieroglyphs, already drawn, are replaced by their SVG.
+function freezeGlyphs(glyphs) {
+    for (const g of glyphs) {
+        const svg = g.shadowRoot?.querySelector('svg');
+        if (!svg) continue;
+        // The signs are drawn with <use href="#id"> pointing to paths in <defs>.
+        // Those ids are only unique inside each shadow DOM, and Paged.js
+        // doesn't keep ids anyway: the paths are copied in place of the <use>.
+        for (const use of svg.querySelectorAll('use')) {
+            const ref = (use.getAttribute('href') ?? use.getAttribute('xlink:href') ?? '').slice(1);
+            const target = ref && svg.querySelector(`defs [id="${CSS.escape(ref)}"]`);
+            if (!target) continue;
+            const copy = target.cloneNode(true);
+            copy.removeAttribute('id');
+            for (const attr of use.attributes) {
+                if (!['href', 'xlink:href', 'x', 'y', 'width', 'height'].includes(attr.name)) copy.setAttribute(attr.name, attr.value);
+            }
+            use.replaceWith(copy);
+        }
+        svg.querySelectorAll('defs').forEach(d => d.remove());
+        const span = document.createElement('span');
+        span.className = 'jsesh-text';
+        span.append(svg);
+        g.replaceWith(span);
+    }
+}
+
 // 4. Waiting.
 function glyphDone(elt) {
     return new Promise(resolve => {
@@ -249,6 +305,7 @@ async function build() {
         coverTitle.append(a);
     }
 
+    sections.forEach(moveFootnotes);
     fixLinks(sections);
     for (const s of sections) shiftHeadings(s, pages.find(p => p.route === s.dataset.route).level);
     sections.forEach(makePartPage);
@@ -259,6 +316,17 @@ async function build() {
     const failed = glyphs
         .filter(g => !g.shadowRoot || !g.shadowRoot.querySelector('svg'))
         .map(g => g.getAttribute('mdc') ?? g.textContent);
+
+    // Pages: Paged.js lays the book out page by page (Chrome alone can't put
+    // footnotes at the bottom of pages). The style sheet is given to Paged.js,
+    // and taken out of the document, where its @page rules would get in the way.
+    freezeGlyphs(glyphs);
+    const style = document.getElementById('book-css');
+    style.remove();
+    const content = document.createDocumentFragment();
+    content.append(header, nav, ...sections);
+    await new Paged.Previewer().preview(content, [{ [location.href]: style.textContent }], document.body);
+    await Promise.all([...document.images].map(imageDone));
     // For the running heads, drawn by make-pdf.mjs once the pages are known.
     document.body.dataset.sections = JSON.stringify(
         pages.map((p, i) => ({

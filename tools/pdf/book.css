@@ -1,4 +1,4 @@
-/* Style of the printable book page (templates/book.html.twig). */
+/* Style of the printed book (pages laid out by Paged.js). */
 
 @page {
     size: A4;
@@ -164,10 +164,33 @@ blockquote {
 /* The chapter pages' automatic tables of contents are redundant here. */
 .chapter-toc, #navigation { display: none; }
 
-@media screen {
-    body {
-        max-width: 180mm;
-        margin: 0 auto;
-        padding: 10mm;
+/* Hieroglyphs, replaced by their SVG before the layout (see book.js). */
+span.jsesh-text { display: inline-block; vertical-align: middle; line-height: 0; }
+span.jsesh-text svg { display: block; }
+
+/* Footnotes, at the bottom of the page (Paged.js). */
+.footnote {
+    float: footnote;
+    font-size: 8.5pt;
+    line-height: 1.3;
+    text-align: left;
+}
+
+.footnote::footnote-call {
+    content: counter(footnote);
+    vertical-align: super;
+    font-size: 70%;
+    line-height: 0;
+}
+
+.footnote::footnote-marker {
+    content: counter(footnote) ". ";
+}
+
+@page {
+    @footnote {
+        border-top: 0.5pt solid #bbb;
+        padding-top: 4pt;
+        margin-top: 8pt;
     }
 }
