@@ -9,5 +9,8 @@ summary:
   size: 300
 
 redirects:
-  /developpers_guide/getting_the_code: /developpers_guide/jsesh_7/getting_the_code
-  /developpers_guide/howto: /developpers_guide/jsesh_7/howto
+  /developpers_guide/getting_the_code: /jsesh8/developpers_guide/jsesh_7/getting_the_code
+  /developpers_guide/howto: /jsesh8/developpers_guide/jsesh_7/howto
+  # JSesh 7/8 documentation moved under /jsesh8 (keeps old links working)
+  '/(jsesh|editing|document_preferences|graphical_exports|searching_text|tips_encoding|extending_sign_list|translitteration|text_library|sign_description_system|sign_description_file|differences_with_mdc|managing_version_changes|othertranslations|credits|jsesh_menus|developpers_guide)(/.*)?': '/jsesh8/$1$2'
+  /japanese: /jsesh8/othertranslations/japanese
