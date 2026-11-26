@@ -6,14 +6,18 @@ taxonomy:
 
 Each line (or column) can be aligned in four ways:
 
-| Alignment | Effect |
-| --- | --- |
-| **Start** | at the start of the line: on the left in a left-to-right text (the default) |
-| **End** | at the end of the line |
-| **Centred** | in the middle |
-| **Justified** | stretched over the whole width, by spreading the quadrats |
+| Alignment     | Effect                                                                      |
+| ------------- | --------------------------------------------------------------------------- |
+| **Start**     | at the start of the line: on the left in a left-to-right text (the default) |
+| **End**       | at the end of the line                                                      |
+| **Centred**   | in the middle                                                               |
+| **Justified** | stretched over the whole width, by spreading the quadrats                   |
 
-<jsesh-text mdc="anx-wDA-s:nb-!-nfr-![align=center]-Htp-di-nsw-![align=end]"></jsesh-text>
+It allows for interesting effects:
+
+<jsesh-text mdc="+la very long text, just to allow for interesting alignment+s-!+lstart-aligned+s-i-w-r:a-m-p*t:pt-!-+lcenter-aligned+s-nfr-![align=center]+lEnd-aligned+s-i-w-r:a-m-p*t:pt-![align=end]-!+lJustified+s-i-w-r:a-m-p*t:pt-![align=justify]-"></jsesh-text>
+
+Usually, it can be used to display a stela: the top of the stela would be centred, whereas the main body would be justified, with possibly a **start**-aligned line at the bottom.
 
 ## Choosing the alignment
 
@@ -23,9 +27,15 @@ When the selection contains lines with different alignments, the menu shows **â€
 
 The last line of a text (or of a zone) takes the alignment of the line before it.
 
+![Example of text justification](justify.png?classes=caption "Example of text justification")
+
 ## On what width?
 
-Lines are aligned on the width of the page, if the document has [pages](../pages), or on the width of their [zone](../zones) if it has one. Otherwise, they are aligned on the longest line of the text.
+Alignment and justification suppose that the line is composed withing a given width. This reference width depends on the context:
+
+- by default, it's the width of the longest line of the text (it's the case in the example above);
+- if the text has [pages](../pages), it's the width of the page;
+- if the text is in a [zone](../zones), it's the width of the zone - which might be the width of the longest line of the zone, except if the zone has an explicit width.
 
 A justified line is always stretched to the whole width, however short it is. When a justified line is cut because it is too long for the page, its last part is not justified, as the last line of a paragraph.
 

@@ -8,7 +8,9 @@ In a **synoptic edition**, several versions of a text are written one above the 
 
 ![Tabs in a zone](tabs_zone.png?classes=caption "The second sign of each line is aligned on the same tab stop")
 
-Tabs only work **inside a [zone](../zones)**. In the main text, they are kept but have no effect.
+**Tabs only work inside a [zone](../zones)**. In the main text, they are kept but have no effect. It's also important, because the parent zone defines the enviroment for the tabs. Tab 1 in zone A is not the same as tab 1 in zone B.
+
+When working with tabs, I'd strongly recommend to use both **View > Show Tabs** and **View > Show Zone Limits** to understand what's going on.
 
 ## Building a Tabbing Environment
 
