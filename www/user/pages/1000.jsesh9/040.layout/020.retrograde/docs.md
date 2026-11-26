@@ -11,3 +11,7 @@ To reproduce it, check **Retrograde writing (mirror signs and quadrats)** in **F
 Retrograde writing can also be set for a single [zone](../zones), with the option of the same name in the zone settings.
 
 As always, the code of the text does not change: it stays in reading order. Only the drawing changes.
+
+example: <jsesh-text mdc="%zone[retrograde=yes](D36_-P6_-D36_-M17:N35_-U36_-Z1:N35_-R8_-Q3:N35_-G17_-M3:Aa1\*X1_-R4:X1\*Q3_-I9:D21_-D36:D21:D21_-X1:O1_-X1:N35)"></jsesh-text> for *ꜥḥꜥ ꞽn ḥm n nṯr pn m-ḫt ḥtp=f r ꜥrry.t tn*. 
+
+<jsesh-text mdc="%zone[retrograde=yes](D36_-P6_-D36_-M17:N35_-U36_-Z1:N35_-R8_-Q3:N35_-G17_-M3:Aa1\*X1_-R4:X1\*Q3_-I9:D21_-D36:D21:D21_-X1:O1_-X1:N35)"></jsesh-text> for *ꜥḥꜥ ꞽn ḥm n nṯr pn m-ḫt ḥtp=f r ꜥrry.t tn*. 

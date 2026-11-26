@@ -25,6 +25,9 @@ taxonomy:
 **Embedded sign**, **text-specific sign**
 : A sign whose drawing is stored in the document itself (`sign1`, `sign2`...). See [Adding a sign of your own to a document](../../shaping/text_specific_signs).
 
+**End (vs Start)**
+: see **Start (vs End)** below.
+
 **Gardiner code**
 : The number of a sign in Gardiner's sign list, extended by later lists: `A1`, `G17`, `Aa1`, `Ff1`.
 
@@ -66,6 +69,10 @@ taxonomy:
 
 **Selection**
 : The part of the text on a blue background, on which many commands act.
+
+**Start (vs End)**
+: Once again, this is a terminology which was coined by Mark-Jan Nederhof for RES.
+Since a text can be read in any direction, JSesh speaks of the **start** and the **end** of a line rather than of left and right. In a left-to-right text, the start is on the left; in a right-to-left text, it is on the right. In columns, the start is at the top. You will meet these words in the alignment of lines, in insertions and in shading.
 
 **SVG**
 : A format for vector drawings, used for signs. See [Parts of SVG understood by JSesh](../../new_signs/svg).
