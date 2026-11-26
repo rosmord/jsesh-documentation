@@ -34,6 +34,9 @@ const LANGS = ['en', 'fr', 'es', 'it'];
 
 // Address of the (fake) book page. It is never asked to Grav: the script answers it.
 const BOOK_PATH = '/__pdf_book__';
+// Paged.js, which lays out the pages, served from node_modules.
+const PAGED_PATH = '/__pdf_paged__.js';
+const PAGED_FILE = path.join(here, 'node_modules/pagedjs/dist/paged.js');
 
 function parseArgs(argv) {
     const args = {
@@ -99,7 +102,8 @@ async function bookHtml(book, lang, args) {
 <head>
 <meta charset="utf-8">
 <title>JSesh</title>
-<style>${css}</style>
+<style id="book-css">${css}</style>
+<script src="${PAGED_PATH}"></script>
 </head>
 <body data-root="${escapeAttr(book.root)}" data-exclude="${escapeAttr(JSON.stringify(book.exclude))}"
       data-lang="${lang}" data-site="${escapeAttr(args.site)}">
@@ -123,6 +127,9 @@ async function interceptRequests(page, html) {
         const { pathname } = new URL(request.url());
         if (pathname === BOOK_PATH) {
             return request.respond({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
+        }
+        if (pathname === PAGED_PATH) {
+            return request.respond({ status: 200, contentType: 'text/javascript', body: await readFile(PAGED_FILE) });
         }
         if (!GLYPH_DATA.test(pathname)) return request.continue();
         try {

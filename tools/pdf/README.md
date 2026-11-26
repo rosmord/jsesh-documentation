@@ -20,7 +20,11 @@ the site's address in Chrome (headless). In this page, `book.js`:
 - adds a cover (the first page of the manual) and a table of contents;
 - turns links between pages into links inside the book; other links go to the public site;
 - shifts the headings according to the depth of each page, for the PDF bookmarks;
-- waits for the hieroglyphs (`<jsesh-text>`, drawn in the browser) and the images.
+- waits for the hieroglyphs (`<jsesh-text>`, drawn in the browser) and the images;
+- cuts the book into pages with [Paged.js](https://pagedjs.org/). Chrome alone
+  can't put footnotes at the bottom of the page where they are called; Paged.js
+  can (CSS `float: footnote`). As Paged.js copies the elements without their
+  shadow DOM, each hieroglyphic text is first replaced by its SVG.
 
 Then Chrome prints the page to PDF, with bookmarks.
 `book.css` is the style of the printed book.
