@@ -16,10 +16,11 @@
 
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
+import { addRunningHeads } from './running-heads.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
@@ -133,11 +134,6 @@ async function interceptRequests(page, html) {
     });
 }
 
-const footer = `
-<div style="font-size:8pt; width:100%; text-align:center; color:#888;">
-  <span class="pageNumber"></span> / <span class="totalPages"></span>
-</div>`;
-
 async function makePdf(browser, baseUrl, bookName, lang, args) {
     const book = BOOKS[bookName];
     const out = path.join(args.out, `${book.file}-${lang}.pdf`);
@@ -161,6 +157,8 @@ async function makePdf(browser, baseUrl, bookName, lang, args) {
         pages: document.body.dataset.pages,
         glyphs: document.body.dataset.glyphs,
         failed: JSON.parse(document.body.dataset.failed || '[]'),
+        sections: JSON.parse(document.body.dataset.sections || '[]'),
+        tocTitle: document.body.dataset.tocTitle,
         title: document.title,
     }));
     if (info.error) {
@@ -170,19 +168,16 @@ async function makePdf(browser, baseUrl, bookName, lang, args) {
     console.log(`  "${info.title}": ${info.pages} pages, ${info.glyphs} hieroglyphic texts`);
     if (info.failed.length) console.warn(`  warning: ${info.failed.length} not drawn: ${info.failed.slice(0, 10).join(' | ')}`);
 
-    await page.pdf({
-        path: out,
+    const pdf = await page.pdf({
         format: 'A4',
         printBackground: true,
         preferCSSPageSize: true,
         outline: true,
         tagged: true,
-        displayHeaderFooter: true,
-        headerTemplate: '<span></span>',
-        footerTemplate: footer,
         timeout: args.timeout,
     });
     await page.close();
+    await writeFile(out, await addRunningHeads(browser, pdf, info.sections, info.tocTitle));
 }
 
 async function main() {

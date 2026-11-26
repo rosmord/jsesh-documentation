@@ -22,8 +22,22 @@ the site's address in Chrome (headless). In this page, `book.js`:
 - shifts the headings according to the depth of each page, for the PDF bookmarks;
 - waits for the hieroglyphs (`<jsesh-text>`, drawn in the browser) and the images.
 
-Then Chrome prints the page to PDF, with bookmarks and page numbers.
+Then Chrome prints the page to PDF, with bookmarks.
 `book.css` is the style of the printed book.
+
+Running heads are added afterwards (`running-heads.mjs`), as in LaTeX's book
+class: on left pages, the page number and the chapter title; on right pages,
+the section title and the page number; on the first page of a chapter, only the
+page number, at the bottom. Chrome can't do that by itself (its header is the
+same on every page), so we read in the PDF where each section starts, have
+Chrome print a second PDF holding only the heads, and lay it over the first
+one with [pdf-lib](https://pdf-lib.js.org/).
+
+Pages starting with a heading placed before the title (`### Part N` then
+`# Title`, in the JSesh 9 manual) are part pages: "Part N" and the title are
+centred, alone on an odd (right) page, without running head. Chrome ignores
+`break-before: right`, so the blank page needed before a part page falling on an
+even page is inserted afterwards, with pdf-lib too.
 
 ## Usage
 

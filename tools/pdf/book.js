@@ -45,11 +45,20 @@ function readTree(ul) {
     return [...ul.children]
         .filter(li => li.matches('li[data-nav-id]'))
         .filter(li => !exclude.includes(li.dataset.navId))
-        .map(li => ({
-            route: li.dataset.navId,
-            url: li.querySelector(':scope > a').getAttribute('href'),
-            children: readTree(li.querySelector(':scope > ul')),
-        }));
+        .map(li => {
+            const node = {
+                route: li.dataset.navId,
+                url: li.querySelector(':scope > a').getAttribute('href'),
+                children: readTree(li.querySelector(':scope > ul')),
+            };
+            // The site's home page (home.alias in system.yaml) has the route "/"
+            // in the sidebar; its real route is the parent of its children's.
+            if (node.route === '/' && node.children.length) {
+                node.alias = '/';
+                node.route = node.children[0].route.replace(/\/[^/]+$/, '');
+            }
+            return node;
+        });
 }
 
 function findChildrenList(doc) {
@@ -85,25 +94,25 @@ function extractContent({ url, doc }) {
     return { title, content };
 }
 
-function flatten(tree, level = 1) {
+function flatten(tree, level = 1, prefix = '') {
     // The nodes themselves (not copies): their titles are filled in later, and used by the table of contents.
-    return tree.flatMap(node => {
+    return tree.flatMap((node, i) => {
         node.level = level;
-        return [node, ...flatten(node.children, level + 1)];
+        node.num = prefix + (i + 1);
+        return [node, ...flatten(node.children, level + 1, node.num + '.')];
     });
 }
 
-function buildToc(tree, depth, prefix = '') {
+function buildToc(tree, depth) {
     const ol = document.createElement('ol');
-    tree.forEach((node, i) => {
-        const num = prefix + (i + 1);
+    tree.forEach(node => {
         const li = document.createElement('li');
         const a = document.createElement('a');
         a.href = '#' + sectionId(node.route);
-        a.innerHTML = `<span class="toc-num">${num}</span> `;
+        a.innerHTML = `<span class="toc-num">${node.num}</span> `;
         a.append(node.title);
         li.append(a);
-        if (depth > 1 && node.children.length) li.append(buildToc(node.children, depth - 1, num + '.'));
+        if (depth > 1 && node.children.length) li.append(buildToc(node.children, depth - 1));
         ol.append(li);
     });
     return ol;
@@ -112,6 +121,7 @@ function buildToc(tree, depth, prefix = '') {
 // 3. Links and headings.
 function fixLinks(sections) {
     const byPath = new Map(sections.map(s => [s.dataset.route, s]));
+    for (const s of sections) if (s.dataset.alias) byPath.set(s.dataset.alias, s);
     // Unique ids: prefix the ids of each page with the section id.
     for (const s of sections) {
         for (const elt of s.querySelectorAll('.book-content [id]')) elt.id = `${s.id}--${elt.id}`;
@@ -150,6 +160,19 @@ function shiftHeadings(block, level) {
         replacement.append(...h.childNodes);
         h.replaceWith(replacement);
     });
+}
+
+// Pages starting with "### Part N" then "# Title": the label and the title
+// get a page of their own (make-pdf.mjs puts it on an odd, right-hand page).
+function makePartPage(section) {
+    const label = section.querySelector('.book-content > .part-label');
+    const title = label?.nextElementSibling;
+    if (!title || title.tagName !== 'H1') return;
+    const block = document.createElement('div');
+    block.className = 'part-page';
+    label.before(block);
+    block.append(label, title);
+    section.dataset.part = '1';
 }
 
 // 4. Waiting.
@@ -194,6 +217,7 @@ async function build() {
         section.className = `book-page level-${node.level}`;
         section.id = sectionId(node.route);
         section.dataset.route = node.route;
+        if (node.alias) section.dataset.alias = node.alias;
         if (!content.querySelector('h1')) {
             const h = document.createElement('h' + Math.min(node.level, 6));
             h.className = 'book-title';
@@ -206,14 +230,28 @@ async function build() {
 
     const nav = document.createElement('nav');
     nav.className = 'book-toc';
+    nav.id = 'book-toc';
     const tocTitle = document.createElement('h2');
     tocTitle.className = 'book-toc-title';
     tocTitle.textContent = TOC_TITLES[lang] ?? TOC_TITLES.en;
     nav.append(tocTitle, buildToc(tree, tocDepth));
     document.body.append(nav, ...sections);
 
+    // A link from the cover to the table of contents: besides being handy, it
+    // makes Chrome record the page of the table of contents in the PDF
+    // (make-pdf.mjs needs it for the running heads).
+    const coverTitle = header.querySelector('h1');
+    if (coverTitle) {
+        const a = document.createElement('a');
+        a.href = '#book-toc';
+        a.className = 'cover-link';
+        a.append(...coverTitle.childNodes);
+        coverTitle.append(a);
+    }
+
     fixLinks(sections);
     for (const s of sections) shiftHeadings(s, pages.find(p => p.route === s.dataset.route).level);
+    sections.forEach(makePartPage);
 
     await customElements.whenDefined('jsesh-text');
     const glyphs = [...document.querySelectorAll('jsesh-text')];
@@ -221,6 +259,12 @@ async function build() {
     const failed = glyphs
         .filter(g => !g.shadowRoot || !g.shadowRoot.querySelector('svg'))
         .map(g => g.getAttribute('mdc') ?? g.textContent);
+    // For the running heads, drawn by make-pdf.mjs once the pages are known.
+    document.body.dataset.sections = JSON.stringify(
+        pages.map((p, i) => ({
+            id: sections[i].id, level: p.level, num: p.num, title: p.title, part: Boolean(sections[i].dataset.part),
+        })));
+    document.body.dataset.tocTitle = tocTitle.textContent;
     document.body.dataset.pages = String(pages.length);
     document.body.dataset.glyphs = String(glyphs.length);
     document.body.dataset.failed = JSON.stringify(failed);

@@ -44,6 +44,8 @@ p, li { orphans: 3; widows: 3; }
 
 .book-cover h1 { font-size: 30pt; }
 
+.book-cover a.cover-link { color: inherit; }
+
 .book-toc { break-after: page; }
 
 .book-toc ol {
@@ -72,6 +74,24 @@ p, li { orphans: 3; widows: 3; }
 /* Pages */
 
 section.level-1 { break-before: page; }
+
+/* Part pages ("Part N" and the title, alone on a page). The page box is 255mm
+   high (A4 minus the margins). */
+.part-page {
+    height: 240mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    break-after: page;
+}
+
+.part-page .part-label {
+    font-size: 14pt;
+    margin-bottom: 10pt;
+}
+
+.part-page h1 { font-size: 30pt; margin: 0; }
 
 .part-label {
     text-transform: uppercase;
