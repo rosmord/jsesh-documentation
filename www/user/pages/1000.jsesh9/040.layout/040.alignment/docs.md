@@ -13,15 +13,22 @@ Each line (or column) can be aligned in four ways:
 | **Centred**   | in the middle                                                               |
 | **Justified** | stretched over the whole width, by spreading the quadrats                   |
 
+Alignment is relative to the longuest line or column in the vicinity of the aligned line.
+
+When you have a simple text with only one orientation, the reference is the longuest line or column of the whole text. When you use **zones**, it's the longuest line or column of the current zone, which usually makes more sense.
+
+
+
+
 It allows for interesting effects:
 
-<jsesh-text mdc="+la very long text, just to allow for interesting alignment+s-!+lstart-aligned+s-i-w-r:a-m-p*t:pt-!-+lcenter-aligned+s-nfr-![align=center]+lEnd-aligned+s-i-w-r:a-m-p*t:pt-![align=end]-!+lJustified+s-i-w-r:a-m-p*t:pt-![align=justify]-"></jsesh-text>
+<jsesh-text mdc="+la very long text, just to allow for interesting alignment+s-!+lstart-aligned+s-i-w-r:a-m-p*t:pt-!-+lcenter-aligned+s-nfr-![align=center]+lEnd-aligned+s-i-w-r:a-m-p*t:pt-![align=end]-!+lJustified+s-i-w-r:a-m-p*t:pt-![align=justify]"></jsesh-text>
 
 Usually, it can be used to display a stela: the top of the stela would be centred, whereas the main body would be justified, with possibly a **start**-aligned line at the bottom.
 
 ## Choosing the alignment
 
-Put the cursor in the line, or select several lines, and choose the alignment in the **Line** menu of the toolbar. In a text written in columns, the menu is called **Column**; "start" is the top of the column, and "end" its bottom.
+Put the cursor in the line, or select several lines, and choose the alignment in the **Line** drop-down list of the toolbar. In a text written in columns, the menu is called **Column**; "start" is the top of the column, and "end" its bottom.
 
 When the selection contains lines with different alignments, the menu shows **—**.
 
